@@ -72,11 +72,11 @@
 <tr><td>Brave · scroll</td><td>96</td><td>&lt;1</td></tr>
 <tr><td>Firefox · scroll</td><td>77.5</td><td>1</td></tr>
 <tr><td>Firefox · reduced motion scroll</td><td>230.5</td><td>0.5</td></tr>
-<tr><td>Brave · resize</td><td>35</td><td>2</td></tr>
-<tr><td>Edge · resize</td><td>35</td><td>2</td></tr>
+<tr><td>Brave · resize</td><td>35</td><td>1</td></tr>
+<tr><td>Edge · resize</td><td>35</td><td>1</td></tr>
 </tbody></table></div>
-<p>My first fix worked for scrolling. Then I dragged the divider. One end of the snow followed the card, but the other fell 34 px short in Brave. Updating the canvas width when the card changed size closed most of that gap.</p>
-<p class="fine">The scroll tests used the first patch. The resize tests used the revised patch and started both versions with snow at 72% depth. The detector could measure 270 of 282 baseline frames in Brave and 337 of 338 in Edge. All 670 patched resize frames were measurable.</p>
+<p>My first fix worked for scrolling. Then I dragged the divider. One end of the snow followed the card, but the other fell 34 px short in Brave. For a full-width card, letting CSS set the canvas width keeps both ends in step with the layout.</p>
+<p class="fine">The scroll tests used the first patch. The resize tests used the revised patch and started both versions with snow at 72% depth. The detector could measure 270 of 282 baseline frames in Brave and 337 of 338 in Edge. All 706 Brave and 683 Edge frames with the final resize patch were measurable. A separate Firefox check sampled only 16 baseline and 18 patched screenshots. See the method for the limits of that check.</p>
 <a class="read" href="https://github.com/codename-harsh/snow-scroll-rendering-investigation#measurements">Read the method and limitations <svg aria-hidden="true"><use href="#out"/></svg></a>
 </section>
 <footer><a href="https://github.com/codename-harsh">Harshvardhan Singh</a><span>Independent study · Unaffiliated with LeetCode</span></footer>
