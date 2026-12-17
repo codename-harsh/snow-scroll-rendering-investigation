@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowline · A browser rendering experiment by Harshvardhan Singh</title>
+<meta name="description" content="Scroll two code samples or change their width. See how a viewport canvas drifts and why a card-local layer stays attached.">
+<link rel="stylesheet" href="style.css"><script defer src="lab.js"></script>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+<symbol id="flake" viewBox="0 0 32 32"><g stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path id="arm" d="M16 2v28M12 6l4 4 4-4M12 26l4-4 4 4"/><use href="#arm" transform="rotate(60 16 16)"/><use href="#arm" transform="rotate(120 16 16)"/></g></symbol>
+<symbol id="out" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 16 16 4M5 4h11v11"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><svg aria-hidden="true"><use href="#flake"/></svg>Snowline</a>
+<nav><a href="#results">Test results</a><a href="https://github.com/codename-harsh/snow-scroll-rendering-investigation">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow">Browser rendering experiment</div>
+<h1>Why did the snow slip?</h1>
+<p>Scroll either pane or drag the width slider. Both cards move together. Watch the white ridge above each code block.</p>
+</div>
+<section class="lab" aria-label="Interactive comparison">
+<div class="controls">
+<div class="buttons">
+<button id="scroll"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10 5 17Z" fill="currentColor"/></svg>Run scroll</button>
+<button id="resize"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="1.7" fill="none" d="M2 10h16M6 6l-4 4 4 4m8-8 4 4-4 4"/></svg>Run resize</button>
+<button id="reset" aria-label="Reset experiment" title="Reset experiment"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="1.8" fill="none" d="M2 3v6h6M2 9A7.4 7.4 0 1 1 5 16"/></svg></button>
+</div>
+<label for="width">Card width <input id="width" type="range" min="55" max="100" value="94"><output id="pct" for="width">94%</output></label>
+</div>
+<div class="panels">
+<section class="panel original">
+<h2><span>Before</span>Fixed canvas</h2>
+<div class="scene"><div class="pane" tabindex="0" aria-label="Scroll the fixed canvas example"></div><canvas class="ridge" aria-hidden="true"></canvas><canvas class="fall" aria-hidden="true"></canvas></div>
+<div class="stats"><span>Current gap <b class="gap">0 px</b></span><span>Peak <b class="peak">0 px</b></span></div>
+</section>
+<section class="panel fixed">
+<h2><span>After</span>Local canvas</h2>
+<div class="scene"><div class="pane" tabindex="0" aria-label="Scroll the local canvas example"></div><canvas class="ridge" aria-hidden="true"></canvas><canvas class="fall" aria-hidden="true"></canvas></div>
+<div class="stats"><span>Current gap <b class="gap">0 px</b></span><span>Peak <b class="peak">0 px</b></span></div>
+</section></div>
+<div class="caption"><p id="status" role="status">Ready. Try a scroll burst or change the card width.</p><button id="motion" aria-pressed="true">Pause flakes</button></div>
+</section>
+<template id="sample">
+<div class="article">
+<div class="lead"><div class="file"><i></i><i></i><i></i> running-sum.js</div>
+<h3>Running sum</h3>
+<p>Keep a running total as each value arrives.</p></div>
+<div class="card"><div class="lang">JavaScript <span>O(n)</span></div>
+<pre><code><em>function</em> <strong>totals</strong>(values) {
+  <em>let</em> sum = <u>0</u>
+  <em>return</em> values.map(n =&gt; {
+    sum += n
+    <em>return</em> sum
+  })
+}</code></pre></div>
+<p>One pass through the input.</p>
+</div>
+</template>
+<div class="note"><strong>What the numbers mean</strong><p>This independent model updates the Before canvas every 220 ms to make stale positions easy to see. The After canvas travels with the card. The gap is the largest offset at the top, left or right edge. Live values above measure this demo only.</p></div>
+<section id="results">
+<div class="eyebrow">From the investigation</div>
+<h2>What I measured on LeetCode</h2>
+<p>I spotted snow crossing a line of code while reading a solution. The renderer had the right coordinates at draw time. Between draws, the card could move while the old pixels stayed put.</p>
+<div class="table"><table>
+<caption>Peak displacement in recorded Windows tests, CSS pixels</caption>
+<thead><tr><th>Test</th><th>Before</th><th>Local fix</th></tr></thead>
+<tbody>
+<tr><td>Edge · scroll</td><td>96</td><td>&lt;1</td></tr>
+<tr><td>Brave · scroll</td><td>96</td><td>&lt;1</td></tr>
+<tr><td>Firefox · scroll</td><td>77.5</td><td>1</td></tr>
+<tr><td>Firefox · reduced motion scroll</td><td>230.5</td><td>0.5</td></tr>
+<tr><td>Brave · resize</td><td>35</td><td>2</td></tr>
+<tr><td>Edge · resize</td><td>35</td><td>2</td></tr>
+</tbody></table></div>
+<p>My first fix worked for scrolling. Then I dragged the divider. One end of the snow followed the card, but the other fell 34 px short in Brave. Updating the canvas width when the card changed size closed most of that gap.</p>
+<p class="fine">The scroll tests used the first patch. The resize tests used the revised patch and started both versions with snow at 72% depth. The detector could measure 270 of 282 baseline frames in Brave and 337 of 338 in Edge. All 670 patched resize frames were measurable.</p>
+<a class="read" href="https://github.com/codename-harsh/snow-scroll-rendering-investigation#measurements">Read the method and limitations <svg aria-hidden="true"><use href="#out"/></svg></a>
+</section>
+<footer><a href="https://github.com/codename-harsh">Harshvardhan Singh</a><span>Independent study · Unaffiliated with LeetCode</span></footer>
+</main></body></html>
